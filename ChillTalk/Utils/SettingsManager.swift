@@ -201,6 +201,18 @@ enum PolishProvider: String, CaseIterable {
     static let formerOpenRouterDefaults: Set<String> = ["openai/gpt-4o-mini"]
 }
 
+/// Which model finds misheard words in the history (SuggestionStore).
+enum HistoryScanModel: String, CaseIterable, Identifiable {
+    /// The polish provider and key, with that provider's default (cheap) model rather
+    /// than the polish model the user picked.
+    case polish
+    case openAILuna = "openai-luna"
+
+    var id: String { rawValue }
+    static let lunaModel = "gpt-6-luna"
+    static let openAIEndpoint = "https://api.openai.com/v1/chat/completions"
+}
+
 extension Notification.Name {
     static let hotkeyConfigChanged = Notification.Name("HotkeyConfigChanged")
 }
@@ -234,6 +246,8 @@ class SettingsManager {
         static let hotkeyPreset = "hotkeyPreset"
         static let correctionHotkeyPreset = "correctionHotkeyPreset"
         static let polishEnabled = "polishEnabled"
+        static let autoScanHistory = "autoScanHistory"
+        static let historyScanModel = "historyScanModel"
     }
     
     private enum KeychainKeys {
@@ -563,6 +577,24 @@ class SettingsManager {
     
     func setPolishEnabled(_ enabled: Bool) {
         defaults.set(enabled, forKey: Keys.polishEnabled)
+    }
+
+    // MARK: - History scan
+
+    func scansHistoryAutomatically() -> Bool {
+        defaults.object(forKey: Keys.autoScanHistory) as? Bool ?? true
+    }
+
+    func setScansHistoryAutomatically(_ on: Bool) {
+        defaults.set(on, forKey: Keys.autoScanHistory)
+    }
+
+    func getHistoryScanModel() -> HistoryScanModel {
+        defaults.string(forKey: Keys.historyScanModel).flatMap(HistoryScanModel.init(rawValue:)) ?? .polish
+    }
+
+    func setHistoryScanModel(_ model: HistoryScanModel) {
+        defaults.set(model.rawValue, forKey: Keys.historyScanModel)
     }
     
     // MARK: - Keychain Helpers

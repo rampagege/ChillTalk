@@ -83,6 +83,15 @@ final class SettingsModel: ObservableObject {
         didSet { settings.setVoiceProcessingEnabled(voiceProcessing); markSaved("voiceProcessing") }
     }
 
+    // MARK: History scan
+
+    @Published var autoScanHistory: Bool {
+        didSet { settings.setScansHistoryAutomatically(autoScanHistory); markSaved("autoScanHistory") }
+    }
+    @Published var historyScanModel: HistoryScanModel {
+        didSet { settings.setHistoryScanModel(historyScanModel); markSaved("historyScanModel") }
+    }
+
     // MARK: Output
 
     @Published var keepsTrailingPeriod: Bool {
@@ -137,6 +146,8 @@ final class SettingsModel: ObservableObject {
         mixEnglish = settings.mixesEnglish()
         voiceProcessing = settings.isVoiceProcessingEnabled()
         recognitionMode = settings.getRecognitionMode()
+        autoScanHistory = settings.scansHistoryAutomatically()
+        historyScanModel = settings.getHistoryScanModel()
         syncObserver = NotificationCenter.default.addObserver(
             forName: .settingsSyncedFromCloud, object: nil, queue: .main
         ) { [weak self] _ in
