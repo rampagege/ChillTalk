@@ -24,6 +24,7 @@ ChillTalk does just that. It calls the Qwen API directly (or AssemblyAI, Deepgra
 - Vocabulary: hot words, key terms, background context, automatic replacement of misheard spellings, sound-alike correction, industry packs
 - Correct the last dictation by voice: press a second hotkey and say "change Mike to Mark", or just say it again, and the text you just dictated is replaced; misheard words go into your vocabulary
 - Correct a mistake in History and save it as a rule in one click
+- Finds words that were probably misheard in your history (say, "Lark" written as 拉克) and adds them to your vocabulary in one click
 - Drag the recording HUD anywhere; each screen remembers its own spot
 - 6 dictation languages, 5 interface languages
 - History and usage stats, iCloud sync, optional voice enhancement (echo cancellation + noise suppression)
@@ -57,7 +58,7 @@ Prices and free quotas as of November 2026; check each provider's site. Remainin
 
 ## Privacy
 
-Audio goes only to the recognition provider you choose; ChillTalk doesn't keep recordings. With polish on, the recognized text goes to the polish provider you choose. API keys live in the macOS Keychain and are never synced or uploaded. History and vocabulary stay on your Mac, with a copy in your iCloud Drive if you turn on sync.
+Audio goes only to the recognition provider you choose; ChillTalk doesn't keep recordings. With polish on, the recognized text goes to the polish provider you choose. API keys live in the macOS Keychain and are never synced or uploaded. History and vocabulary stay on your Mac, with a copy in your iCloud Drive if you turn on sync. With "Find mistakes in History automatically" on, history text goes to the scan model you choose (your polish provider or OpenAI).
 
 ## License
 
