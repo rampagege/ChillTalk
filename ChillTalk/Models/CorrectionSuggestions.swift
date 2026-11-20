@@ -43,6 +43,13 @@ struct CorrectionSuggestion: Codable, Identifiable, Equatable {
     static func key(wrong: String, correct: String) -> String {
         wrong.lowercased() + "→" + correct.lowercased()
     }
+
+    /// Whether accepting this one already fixes `other`: a shorter pair inside it that gives
+    /// the same result (绘画 → 会话 covers 绘画详情 → 会话详情).
+    func covers(_ other: CorrectionSuggestion) -> Bool {
+        id != other.id && other.wrong.count > wrong.count && other.wrong.contains(wrong)
+            && other.wrong.replacingOccurrences(of: wrong, with: correct) == other.correct
+    }
 }
 
 /// The pure parts of the history scan: which records to send, the prompt, and turning the
@@ -84,19 +91,28 @@ enum CorrectionSuggestions {
     the recognizer misheard: a name, product, technical term or English word written as a \
     similar-sounding wrong word or a transliteration. For example 拉克 for "Lark" in a sentence \
     about 飞书, or 绘画 for 会话 in a sentence about chat sessions. Judge from the surrounding \
-    sentences and the person's known terms what they most likely said.
+    sentences, and the terms this person is known to use, what they most likely said.
+
+    The person reviews every suggestion by hand, so a wrong one costs more than a missed \
+    one. Most records have no mistakes; an empty list is a good answer.
 
     Rules:
-    - Report only words you are confident were misheard. Ignore style, grammar, punctuation, \
-    filler words, and anything the person may really have said.
+    - Report a word only when it sounds like the correct one and the sentence clearly needs \
+    the correct one. If you can't name a single likely word, leave it out.
+    - Leave alone: names, abbreviations and codenames you don't recognize (they are probably \
+    real), words that make sense as written, translations (电报 for Telegram), style, \
+    grammar, punctuation and filler words.
+    - Never rewrite a phrase, turn number words into digits, swap one real name for another, \
+    or spell a Chinese word in pinyin.
+    - Don't pick a name for its sound alone: the record or its neighbors must point to it.
     - "wrong": copied exactly from the record, only the misheard word (at most 12 characters).
     - "correct": what the person most likely said, written the way they would write it \
     (English words stay in English, with their usual capitalization).
     - "wrongIsWord": true when "wrong" is itself an ordinary word or name people really use \
     (绘画), false when it means nothing here (拉克).
-    - "reason": one short sentence in the language of the record.
+    - "reason": one short sentence, at most 20 words, in the language of the record. Don't \
+    think aloud; if you have doubts, leave the item out.
     - Records under "Context" are for reference only; never report words from them.
-    - When unsure, report nothing.
 
     Answer with JSON only:
     {"suggestions":[{"record":1,"wrong":"…","correct":"…","wrongIsWord":false,"reason":"…"}]}
@@ -135,13 +151,16 @@ enum CorrectionSuggestions {
         var reason: String
     }
 
-    /// Nil when the answer isn't the JSON asked for (a ```json fence is fine). Items with a
-    /// missing or mistyped field are dropped; the rest are kept.
+    /// Nil when the answer isn't the JSON asked for (a ```json fence is fine, and so is a bare
+    /// array of items, which Qwen sometimes sends). Items with a missing or mistyped field are
+    /// dropped; the rest are kept.
     static func parse(_ content: String) -> [Finding]? {
-        guard let start = content.firstIndex(of: "{"), let end = content.lastIndex(of: "}"), start < end,
+        guard let start = content.firstIndex(where: { $0 == "{" || $0 == "[" }),
+              let end = content.lastIndex(of: content[start] == "{" ? "}" : "]"), start < end,
               let data = String(content[start...end]).data(using: .utf8),
-              let object = try? JSONSerialization.jsonObject(with: data) as? [String: Any],
-              let items = object["suggestions"] as? [[String: Any]] else { return nil }
+              let json = try? JSONSerialization.jsonObject(with: data),
+              let items = (json as? [String: Any])?["suggestions"] as? [[String: Any]] ?? json as? [[String: Any]]
+        else { return nil }
         return items.compactMap { item in
             guard let record = item["record"] as? Int, let wrong = item["wrong"] as? String,
                   let correct = item["correct"] as? String else { return nil }
@@ -154,6 +173,7 @@ enum CorrectionSuggestions {
     /// Turns findings into suggestions, dropping what doesn't hold up:
     /// - the record must exist and contain `wrong` (in the inserted or the raw text);
     /// - lengths a vocabulary rule can use; not a case-only or empty change;
+    /// - no hedging ("家谱/族谱", a comment instead of a word);
     /// - `wrong` isn't a vocabulary term, and the pair isn't a rule already or ignored.
     /// `terms` is lowercased; `knownRules` and `ignored` hold `CorrectionSuggestion.key`s.
     static func suggestions(from findings: [Finding], batch: [DictationRecord], terms: Set<String>,
@@ -167,6 +187,7 @@ enum CorrectionSuggestions {
                   (minWrongLength...CorrectionDiff.maxWrongLength).contains(wrong.count),
                   !correct.isEmpty, correct.count <= CorrectionDiff.maxCorrectLength,
                   wrong.lowercased() != correct.lowercased(),
+                  !isHedged(wrong), !isHedged(correct),
                   !terms.contains(wrong.lowercased()), !knownRules.contains(key), !ignored.contains(key) else { continue }
             let record = batch[finding.record - 1]
             let example: String
@@ -186,17 +207,32 @@ enum CorrectionSuggestions {
         return result
     }
 
+    /// A spelling a rule can't use: Chinese punctuation (a phrase or a comment, not a word),
+    /// or alternatives like 家谱/族谱 (a slash is fine in CI/CD).
+    static func isHedged(_ text: String) -> Bool {
+        let hasChinese = text.unicodeScalars.contains { (0x4E00...0x9FFF).contains($0.value) }
+        return text.contains(where: { "，。、；：！？（）".contains($0) }) || (hasChinese && text.contains("/"))
+    }
+
     /// Adds new suggestions to the pending ones. The same pair again only adds its records,
     /// so the user's edits to a pending suggestion survive later scans.
     static func merge(_ new: [CorrectionSuggestion], into pending: [CorrectionSuggestion]) -> [CorrectionSuggestion] {
         var result = pending
         for suggestion in new {
-            if let index = result.firstIndex(where: { $0.id == suggestion.id }) {
+            if let index = result.firstIndex(where: { $0.id == suggestion.id || $0.covers(suggestion) }) {
                 for id in suggestion.recordIDs where !result[index].recordIDs.contains(id) {
                     result[index].recordIDs.append(id)
                 }
             } else {
-                result.append(suggestion)
+                // 绘画 → 会话 makes a pending 绘画详情 → 会话详情 redundant.
+                var merged = suggestion
+                for covered in result where suggestion.covers(covered) {
+                    for id in covered.recordIDs where !merged.recordIDs.contains(id) {
+                        merged.recordIDs.append(id)
+                    }
+                }
+                result.removeAll { suggestion.covers($0) }
+                result.append(merged)
             }
         }
         return result

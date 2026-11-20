@@ -103,7 +103,10 @@ final class SuggestionStore: ObservableObject {
             finish(manual: manual, found: found, error: nil)
             return
         }
-        let user = CorrectionSuggestions.userMessage(batch: batch, context: context, terms: vocabulary.glossary(limit: 300))
+        // Only the user's own terms: a long list of preset pack terms pulls the model into
+        // "correcting" ordinary words into them.
+        let terms = vocabulary.entries.filter { $0.source != .pack }.suffix(300).map(\.term)
+        let user = CorrectionSuggestions.userMessage(batch: batch, context: context, terms: Array(terms))
         HistoryScanClient.complete(config, system: CorrectionSuggestions.systemPrompt, user: user) { [weak self] result in
             MainActor.assumeIsolated {
                 guard let self else { return }
