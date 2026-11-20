@@ -11725,6 +11725,40 @@
         }
       }
     },
+    "用「文字润色」的密钥。润色关闭时不自动扫描。GPT-6 Luna 找得更准、误报更少": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Uses the Text polish key. No automatic scans while polish is off. GPT-6 Luna is more accurate, with fewer false finds"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "「テキスト整形」のキーを使います。整形がオフの間は自動スキャンしません。GPT-6 Luna のほうが正確で、誤検出も少なめです"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "‘텍스트 다듬기’ 키를 사용합니다. 다듬기가 꺼져 있으면 자동으로 검사하지 않습니다. GPT-6 Luna가 더 정확하고 잘못 찾는 경우가 적습니다"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "用「文字润色」的密钥。润色关闭时不自动扫描。GPT-6 Luna 找得更准、误报更少"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "使用「文字潤飾」的密鑰。潤飾關閉時不自動掃描。GPT-6 Luna 找得更準、誤報更少"
+          }
+        }
+      }
+    },
     "用「文字润色」的密钥。润色关闭时不自动扫描": {
       "localizations": {
         "en": {

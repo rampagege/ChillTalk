@@ -160,7 +160,10 @@ struct HistoryScanCard: View {
     private var modelDetail: String {
         switch model.historyScanModel {
         case .polish:
-            return String(localized: "用「文字润色」的密钥。润色关闭时不自动扫描")
+            // In the real-history test Qwen flash got about 45% wrong, GPT-6 Luna about 15%.
+            return model.polishProvider == .dashScope
+                ? String(localized: "用「文字润色」的密钥。润色关闭时不自动扫描。GPT-6 Luna 找得更准、误报更少")
+                : String(localized: "用「文字润色」的密钥。润色关闭时不自动扫描")
         case .openAILuna:
             return String(localized: "用「语音识别 → OpenAI」的密钥。历史里的文字会发给 OpenAI（服务在美国）")
         }
