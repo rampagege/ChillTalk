@@ -50,6 +50,7 @@
 		AA0422 /* Sparkle in Frameworks */ = {isa = PBXBuildFile; productRef = AA0423 /* Sparkle */; };
 		AA0441 /* CorrectionSuggestions.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA0440 /* CorrectionSuggestions.swift */; };
 		AA0445 /* HistoryScanClient.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA0444 /* HistoryScanClient.swift */; };
+		AA0443 /* SuggestionStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA0442 /* SuggestionStore.swift */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXFileReference section */
@@ -97,6 +98,7 @@
 		AA0420 /* AppUpdater.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppUpdater.swift; sourceTree = "<group>"; };
 		AA0440 /* CorrectionSuggestions.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CorrectionSuggestions.swift; sourceTree = "<group>"; };
 		AA0444 /* HistoryScanClient.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HistoryScanClient.swift; sourceTree = "<group>"; };
+		AA0442 /* SuggestionStore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SuggestionStore.swift; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -172,6 +174,7 @@
 		AAFF30 /* Models */ = {
 			isa = PBXGroup;
 			children = (
+				AA0442 /* SuggestionStore.swift */,
 				AA0440 /* CorrectionSuggestions.swift */,
 				AA0380 /* VocabularyEvaluator.swift */,
 				AA0360 /* VocabularyPacks.swift */,
@@ -334,6 +337,7 @@
 				AA0003 /* AppState.swift in Sources */,
 				AA0005 /* AudioCapture.swift in Sources */,
 				AA0431 /* RecordingLimits.swift in Sources */,
+				AA0443 /* SuggestionStore.swift in Sources */,
 				AA0445 /* HistoryScanClient.swift in Sources */,
 				AA0441 /* CorrectionSuggestions.swift in Sources */,
 				AA0007 /* HotkeyManager.swift in Sources */,
