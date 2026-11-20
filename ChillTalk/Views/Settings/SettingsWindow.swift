@@ -62,6 +62,7 @@ final class SettingsWindowController: NSObject, NSWindowDelegate {
             .environmentObject(appState)
             .environmentObject(HistoryStore.shared)
             .environmentObject(VocabularyStore.shared)
+            .environmentObject(SuggestionStore.shared)
             .environmentObject(SyncService.shared)
 
         let window = NSWindow(

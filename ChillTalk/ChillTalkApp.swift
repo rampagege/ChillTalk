@@ -20,12 +20,20 @@ struct MenuBarExtraContent: View {
     @EnvironmentObject var appState: AppState
     @AppStorage("hotkeyPreset") private var hotkeyPresetRaw = HotkeyPreset.defaultPreset.rawValue
     @ObservedObject private var updater = AppUpdater.shared
+    @ObservedObject private var suggestions = SuggestionStore.shared
 
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
-            if let version = updater.pendingVersion {
-                Button("更新到 \(version)...") {
-                    updater.checkForUpdates()
+            if updater.pendingVersion != nil || !suggestions.pending.isEmpty {
+                if let version = updater.pendingVersion {
+                    Button("更新到 \(version)...") {
+                        updater.checkForUpdates()
+                    }
+                }
+                if !suggestions.pending.isEmpty {
+                    Button("\(suggestions.pending.count) 条纠错建议...") {
+                        SettingsWindowController.shared.show(page: .vocabulary)
+                    }
                 }
                 Divider()
             }
@@ -656,7 +664,7 @@ class AppDelegate: NSObject, NSApplicationDelegate, ObservableObject {
         let polished = polishedWith != nil || currentPolishedByASR
         // The pipeline always runs on the main thread.
         return MainActor.assumeIsolated {
-            HistoryStore.shared.record(
+            let id = HistoryStore.shared.record(
                 rawText: raw,
                 finalText: finalText,
                 audioSeconds: seconds,
@@ -664,6 +672,9 @@ class AppDelegate: NSObject, NSApplicationDelegate, ObservableObject {
                 polished: polished,
                 estimatedCostYuan: cost
             )
+            // Looks for misheard words in the background once enough new records are waiting.
+            SuggestionStore.shared.dictationRecorded()
+            return id
         }
     }
     
