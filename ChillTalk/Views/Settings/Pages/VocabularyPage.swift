@@ -6,7 +6,6 @@ struct VocabularyPage: View {
     @EnvironmentObject private var vocabulary: VocabularyStore
     @EnvironmentObject private var model: SettingsModel
     @EnvironmentObject private var history: HistoryStore
-    @EnvironmentObject private var suggestions: SuggestionStore
     @State private var report: VocabularyReport?
     @State private var query = ""
     @State private var editing: VocabularyEntry?
@@ -26,10 +25,6 @@ struct VocabularyPage: View {
     var body: some View {
         SettingsPageView(title: String(localized: "词库"),
                          subtitle: String(localized: "人名、术语、产品名。识别时作为热词，识别错的写法会自动替换，润色时保持原样。")) {
-            if !suggestions.pending.isEmpty {
-                SuggestionsReviewCard()
-            }
-
             Card(title: String(localized: "背景说明")) {
                 VStack(alignment: .leading, spacing: 8) {
                     ZStack(alignment: .topLeading) {
@@ -212,8 +207,6 @@ struct VocabularyPage: View {
                     .padding(.vertical, 12)
                 }
             }
-
-            HistoryScanCard()
 
             if vocabulary.entries.count > 300 {
                 Label("词太多时热词之间会互相干扰，建议保留常用的几百个。", systemImage: "info.circle")

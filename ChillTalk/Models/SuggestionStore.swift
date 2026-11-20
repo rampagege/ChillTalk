@@ -18,6 +18,9 @@ final class SuggestionStore: ObservableObject {
     /// Outcome of the last manual scan, shown under the button.
     @Published private(set) var status: String?
 
+    /// Pairs (`CorrectionSuggestion.key`) never suggested again: ignored, or accepted. An
+    /// accepted pair needs it too: "term only" leaves no rule behind, and an edited spelling
+    /// leaves a rule for a different pair than the one the model keeps finding.
     private var ignored: Set<String> = []
     private var scanned: Set<UUID> = []
     /// First record of a failing batch → failures in a row. Not saved.
@@ -208,11 +211,13 @@ final class SuggestionStore: ObservableObject {
         guard !term.isEmpty else { return }
         vocabulary.add(term: term, misrecognitions: suggestion.action == .autoReplace ? [suggestion.wrong] : [],
                        source: .correction)
+        ignored.insert(suggestion.id)
         remove(suggestion)
     }
 
-    func acceptAll() {
-        for suggestion in pending { accept(suggestion) }
+    /// Accepts every pending suggestion with this action (one group on the page).
+    func acceptAll(action: CorrectionSuggestion.Action) {
+        for suggestion in pending where suggestion.action == action { accept(suggestion) }
     }
 
     /// Never suggests this pair again.

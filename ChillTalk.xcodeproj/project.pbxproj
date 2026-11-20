@@ -51,7 +51,7 @@
 		AA0441 /* CorrectionSuggestions.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA0440 /* CorrectionSuggestions.swift */; };
 		AA0445 /* HistoryScanClient.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA0444 /* HistoryScanClient.swift */; };
 		AA0443 /* SuggestionStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA0442 /* SuggestionStore.swift */; };
-		AA0447 /* CorrectionSuggestionsCards.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA0446 /* CorrectionSuggestionsCards.swift */; };
+		AA0447 /* SuggestionsPage.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA0446 /* SuggestionsPage.swift */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXFileReference section */
@@ -100,7 +100,7 @@
 		AA0440 /* CorrectionSuggestions.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CorrectionSuggestions.swift; sourceTree = "<group>"; };
 		AA0444 /* HistoryScanClient.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HistoryScanClient.swift; sourceTree = "<group>"; };
 		AA0442 /* SuggestionStore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SuggestionStore.swift; sourceTree = "<group>"; };
-		AA0446 /* CorrectionSuggestionsCards.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CorrectionSuggestionsCards.swift; sourceTree = "<group>"; };
+		AA0446 /* SuggestionsPage.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SuggestionsPage.swift; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -129,7 +129,7 @@
 		AAFE02 /* Pages */ = {
 			isa = PBXGroup;
 			children = (
-				AA0446 /* CorrectionSuggestionsCards.swift */,
+				AA0446 /* SuggestionsPage.swift */,
 				AA03A2 /* SyncPage.swift */,
 				AA0204 /* VocabularyPage.swift */,
 				AA0110 /* PermissionsPage.swift */,
@@ -340,7 +340,7 @@
 				AA0003 /* AppState.swift in Sources */,
 				AA0005 /* AudioCapture.swift in Sources */,
 				AA0431 /* RecordingLimits.swift in Sources */,
-				AA0447 /* CorrectionSuggestionsCards.swift in Sources */,
+				AA0447 /* SuggestionsPage.swift in Sources */,
 				AA0443 /* SuggestionStore.swift in Sources */,
 				AA0445 /* HistoryScanClient.swift in Sources */,
 				AA0441 /* CorrectionSuggestions.swift in Sources */,

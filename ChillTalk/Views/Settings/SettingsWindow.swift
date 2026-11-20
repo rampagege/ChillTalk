@@ -2,7 +2,7 @@ import AppKit
 import SwiftUI
 
 enum SettingsPage: String, CaseIterable, Identifiable {
-    case overview, asr, polish, hotkey, history, vocabulary, sync, permissions
+    case overview, asr, polish, hotkey, history, vocabulary, suggestions, sync, permissions
 
     var id: String { rawValue }
 
@@ -14,6 +14,7 @@ enum SettingsPage: String, CaseIterable, Identifiable {
         case .hotkey: return String(localized: "快捷键")
         case .history: return String(localized: "历史")
         case .vocabulary: return String(localized: "词库")
+        case .suggestions: return String(localized: "纠错建议")
         case .sync: return String(localized: "同步")
         case .permissions: return String(localized: "权限")
         }
@@ -27,6 +28,7 @@ enum SettingsPage: String, CaseIterable, Identifiable {
         case .hotkey: return "command"
         case .history: return "clock.arrow.circlepath"
         case .vocabulary: return "character.book.closed"
+        case .suggestions: return "text.badge.checkmark"
         case .sync: return "icloud"
         case .permissions: return "lock.shield"
         }
@@ -118,6 +120,7 @@ struct SettingsRootView: View {
                 case .hotkey: HotkeyPage()
                 case .history: HistoryPage()
                 case .vocabulary: VocabularyPage()
+                case .suggestions: SuggestionsPage()
                 case .sync: SyncPage()
                 case .permissions: PermissionsPage()
                 }
@@ -133,6 +136,7 @@ struct SettingsRootView: View {
 struct SettingsSidebar: View {
     @EnvironmentObject private var navigation: SettingsNavigation
     @EnvironmentObject private var appState: AppState
+    @EnvironmentObject private var suggestions: SuggestionStore
     @StateObject private var permissions = PermissionStatus()
 
     var body: some View {
@@ -165,7 +169,8 @@ struct SettingsSidebar: View {
 
             VStack(spacing: 2) {
                 ForEach(SettingsPage.allCases) { page in
-                    SidebarItem(page: page, isSelected: navigation.page == page) {
+                    SidebarItem(page: page, isSelected: navigation.page == page,
+                                badge: page == .suggestions ? suggestions.pending.count : 0) {
                         navigation.page = page
                     }
                 }
@@ -210,6 +215,8 @@ struct SettingsSidebar: View {
 private struct SidebarItem: View {
     let page: SettingsPage
     let isSelected: Bool
+    /// A count shown on the right, e.g. pending correction suggestions; hidden when 0.
+    var badge = 0
     let action: () -> Void
     @State private var isHovered = false
 
@@ -224,6 +231,14 @@ private struct SidebarItem: View {
                     .font(.system(size: 13, weight: isSelected ? .semibold : .regular))
                     .foregroundStyle(isSelected ? .primary : .secondary)
                 Spacer()
+                if badge > 0 {
+                    Text(verbatim: "\(badge)")
+                        .font(.system(size: 10.5, weight: .semibold).monospacedDigit())
+                        .foregroundStyle(.white)
+                        .padding(.horizontal, 6)
+                        .padding(.vertical, 1.5)
+                        .background(Capsule().fill(Brand.mint))
+                }
             }
             .padding(.horizontal, 10)
             .padding(.vertical, 7)

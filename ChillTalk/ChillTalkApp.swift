@@ -32,7 +32,7 @@ struct MenuBarExtraContent: View {
                 }
                 if !suggestions.pending.isEmpty {
                     Button("\(suggestions.pending.count) 条纠错建议...") {
-                        SettingsWindowController.shared.show(page: .vocabulary)
+                        SettingsWindowController.shared.show(page: .suggestions)
                     }
                 }
                 Divider()

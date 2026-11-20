@@ -11317,7 +11317,7 @@
         }
       }
     },
-    "待确认的纠错建议": {
+    "纠错建议": {
       "localizations": {
         "en": {
           "stringUnit": {
@@ -11328,25 +11328,297 @@
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "確認待ちの修正候補"
+            "value": "修正候補"
           }
         },
         "ko": {
           "stringUnit": {
             "state": "translated",
-            "value": "확인 대기 중인 수정 제안"
+            "value": "수정 제안"
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "待确认的纠错建议"
+            "value": "纠错建议"
           }
         },
         "zh-Hant": {
           "stringUnit": {
             "state": "translated",
-            "value": "待確認的糾錯建議"
+            "value": "糾錯建議"
+          }
+        }
+      }
+    },
+    "用大模型从历史里找出可能听错的词，你确认后加进词库。": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "An AI model looks through your History for words that were probably misheard. The ones you accept go into your Vocabulary."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "AI モデルが履歴から聞き間違いらしい語を探します。承認したものが単語辞書に追加されます。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "AI 모델이 기록에서 잘못 인식된 것 같은 단어를 찾습니다. 수락한 단어는 단어 사전에 추가됩니다."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "用大模型从历史里找出可能听错的词，你确认后加进词库。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "用大模型從歷史記錄裡找出可能聽錯的詞，你確認後加進詞庫。"
+          }
+        }
+      }
+    },
+    "暂时没有纠错建议，扫描后会出现在这里": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No suggested corrections yet. They appear here after a scan"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "修正候補はまだありません。スキャン後にここに表示されます"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "아직 수정 제안이 없습니다. 검사 후 여기에 표시됩니다"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "暂时没有纠错建议，扫描后会出现在这里"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "暫時沒有糾錯建議，掃描後會出現在這裡"
+          }
+        }
+      }
+    },
+    "自动替换 · %lld": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Auto-replace · %lld"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "自動で置き換え · %lld"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "자동 대치 · %lld"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "自动替换 · %lld"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "自動替換 · %lld"
+          }
+        }
+      }
+    },
+    "只加词库 · %lld": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Add Term Only · %lld"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "辞書に追加のみ · %lld"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "사전에만 추가 · %lld"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "只加词库 · %lld"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "只加入詞庫 · %lld"
+          }
+        }
+      }
+    },
+    "以后识别出左边的词，会改成右边": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "From now on, the word on the left is replaced with the one on the right"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "今後、左の語が認識されると右の語に置き換えます"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "앞으로 왼쪽 단어가 인식되면 오른쪽 단어로 바꿉니다"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "以后识别出左边的词，会改成右边"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "以後識別出左邊的詞，會改成右邊"
+          }
+        }
+      }
+    },
+    "左边是常用词，自动替换可能误改；只让识别更注意右边的词": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The words on the left are common, so replacing them could change text you meant. Recognition just listens harder for the words on the right"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "左の語はよく使われる語なので、自動で置き換えると誤って変えるおそれがあります。右の語を認識しやすくするだけにします"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "왼쪽 단어는 자주 쓰는 말이라 자동으로 바꾸면 잘못 고칠 수 있습니다. 오른쪽 단어를 더 잘 알아듣도록만 합니다"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "左边是常用词，自动替换可能误改；只让识别更注意右边的词"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "左邊是常用詞，自動替換可能誤改；只讓識別更注意右邊的詞"
+          }
+        }
+      }
+    },
+    "改为只加词库": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Add Term Only Instead"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "辞書に追加のみに変更"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "사전에만 추가로 변경"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "改为只加词库"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "改為只加入詞庫"
+          }
+        }
+      }
+    },
+    "改为自动替换": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Auto-replace Instead"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "自動で置き換えに変更"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "자동 대치로 변경"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "改为自动替换"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "改為自動替換"
           }
         }
       }
@@ -11381,40 +11653,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "歷史記錄裡出現 %lld 次"
-          }
-        }
-      }
-    },
-    "只加词库": {
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Add Term Only"
-          }
-        },
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "辞書に追加のみ"
-          }
-        },
-        "ko": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "사전에만 추가"
-          }
-        },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "只加词库"
-          }
-        },
-        "zh-Hant": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "只加入詞庫"
           }
         }
       }
@@ -11517,40 +11755,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "全部接受"
-          }
-        }
-      }
-    },
-    "「%@」是常用词，自动替换可能误改": {
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "“%@” is a common word; replacing it automatically may change text you meant"
-          }
-        },
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "「%@」は一般的な語なので、自動置換すると意図した文まで変わる可能性があります"
-          }
-        },
-        "ko": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "‘%@’은(는) 흔한 단어라 자동으로 바꾸면 의도한 글까지 바뀔 수 있습니다"
-          }
-        },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "「%@」是常用词，自动替换可能误改"
-          }
-        },
-        "zh-Hant": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "「%@」是常用詞，自動替換可能誤改"
           }
         }
       }
