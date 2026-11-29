@@ -53,14 +53,23 @@ class LLMPolish {
 
     /// `completion` is called on the main queue.
     /// `glossary`: the user's terms, which must keep their exact spelling.
-    func polish(text: String, glossary: [String] = [], completion: @escaping (Result<String, Error>) -> Void) {
+    /// `misheard`: spellings to fix only when the sentence is about the term (绘画 → 会话).
+    func polish(text: String, glossary: [String] = [], misheard: [(wrong: String, term: String)] = [],
+                completion: @escaping (Result<String, Error>) -> Void) {
         guard !text.isEmpty else {
             DispatchQueue.main.async { completion(.success(text)) }
             return
         }
-        let systemPrompt = Self.systemPrompt(for: language)
-        let prompt = glossary.isEmpty ? systemPrompt
-            : systemPrompt + "\n\n" + Self.glossaryHeader(for: language) + "\n" + glossary.joined(separator: ", ")
+        var prompt = Self.systemPrompt(for: language)
+        if !glossary.isEmpty {
+            prompt += "\n\n" + Self.glossaryHeader(for: language) + "\n" + glossary.joined(separator: ", ")
+        }
+        // Only the pairs whose spelling is in this text: the rest is noise for the model.
+        let relevant = misheard.filter { text.range(of: $0.wrong, options: .caseInsensitive) != nil }
+        if !relevant.isEmpty {
+            prompt += "\n\n" + Self.misheardHeader(for: language) + "\n"
+                + relevant.map { "\($0.wrong) → \($0.term)" }.joined(separator: "\n")
+        }
         let userPrompt = Self.userInstruction(for: language) + "\n\n<transcript>\n\(text)\n</transcript>"
         complete(system: prompt, user: userPrompt, inputCharacters: text.count, json: false, completion: completion)
     }
@@ -355,6 +364,17 @@ extension LLMPolish {
         case .en: return "Clean up this dictation transcript. Output only the result:"
         case .ja: return "次の音声入力の文字起こしを整えてください。結果のみを出力してください："
         case .ko: return "다음 음성 받아쓰기 텍스트를 다듬어 주세요. 결과만 출력하세요:"
+        }
+    }
+
+    static func misheardHeader(for language: DictationLanguage) -> String {
+        switch language {
+        case .zhHans:
+            return "**可能听错的词（左边是识别出的写法，右边是用户常说的词）。只有左边在句子里讲不通、换成右边才讲得通时才改；左边讲得通就保持原样：**"
+        case .zhHant, .yue:
+            return "**可能聽錯的詞（左邊是識別出的寫法，右邊是使用者常說的詞）。只有左邊在句子裡講不通、換成右邊才講得通時才改；左邊講得通就保持原樣：**"
+        default:
+            return "**Possibly misheard (left: what recognition wrote; right: a word the user often says). Change it only when the left one makes no sense in the sentence and the right one does; if the left one makes sense, keep it:**"
         }
     }
 

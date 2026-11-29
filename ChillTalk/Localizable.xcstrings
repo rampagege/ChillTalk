@@ -11453,40 +11453,6 @@
         }
       }
     },
-    "只加词库 · %lld": {
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Add Term Only · %lld"
-          }
-        },
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "辞書に追加のみ · %lld"
-          }
-        },
-        "ko": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "사전에만 추가 · %lld"
-          }
-        },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "只加词库 · %lld"
-          }
-        },
-        "zh-Hant": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "只加入詞庫 · %lld"
-          }
-        }
-      }
-    },
     "以后识别出左边的词，会改成右边": {
       "localizations": {
         "en": {
@@ -11521,74 +11487,6 @@
         }
       }
     },
-    "左边是常用词，自动替换可能误改；只让识别更注意右边的词": {
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "The words on the left are common, so replacing them could change text you meant. Recognition just listens harder for the words on the right"
-          }
-        },
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "左の語はよく使われる語なので、自動で置き換えると誤って変えるおそれがあります。右の語を認識しやすくするだけにします"
-          }
-        },
-        "ko": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "왼쪽 단어는 자주 쓰는 말이라 자동으로 바꾸면 잘못 고칠 수 있습니다. 오른쪽 단어를 더 잘 알아듣도록만 합니다"
-          }
-        },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "左边是常用词，自动替换可能误改；只让识别更注意右边的词"
-          }
-        },
-        "zh-Hant": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "左邊是常用詞，自動替換可能誤改；只讓識別更注意右邊的詞"
-          }
-        }
-      }
-    },
-    "改为只加词库": {
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Add Term Only Instead"
-          }
-        },
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "辞書に追加のみに変更"
-          }
-        },
-        "ko": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "사전에만 추가로 변경"
-          }
-        },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "改为只加词库"
-          }
-        },
-        "zh-Hant": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "改為只加入詞庫"
-          }
-        }
-      }
-    },
     "改为自动替换": {
       "localizations": {
         "en": {
@@ -11619,6 +11517,278 @@
           "stringUnit": {
             "state": "translated",
             "value": "改為自動替換"
+          }
+        }
+      }
+    },
+    "%@ → 按上下文纠正": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ → fix by context"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ → 文脈で修正"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ → 문맥에 따라 수정"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ → 按上下文纠正"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ → 按上下文糾正"
+          }
+        }
+      }
+    },
+    "常用词，不直接替换；润色时由大模型看上下文决定改不改": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Common words, so they aren’t replaced directly. During polish, the AI model decides from the context whether to change them"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "よく使われる語なので直接は置き換えません。整形のときに AI モデルが文脈から直すかどうかを判断します"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "자주 쓰는 말이라 바로 바꾸지 않습니다. 다듬기 때 AI 모델이 문맥을 보고 고칠지 정합니다"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "常用词，不直接替换；润色时由大模型看上下文决定改不改"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "常用詞，不直接替換；潤飾時由大模型看上下文決定改不改"
+          }
+        }
+      }
+    },
+    "按上下文纠正（可选，用逗号分隔）": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Fix by context (optional, comma-separated)"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "文脈で修正（任意、カンマ区切り）"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "문맥에 따라 수정(선택 사항, 쉼표로 구분)"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "按上下文纠正（可选，用逗号分隔）"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "按上下文糾正（選填，以逗號分隔）"
+          }
+        }
+      }
+    },
+    "例如 绘画": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "e.g. 绘画"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "例：絵画"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "예: 회화"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "例如 绘画"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "例如 繪畫"
+          }
+        }
+      }
+    },
+    "被识别成的常用词。不直接替换，润色时由大模型看上下文决定改不改。": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Common words recognition writes instead. They aren’t replaced directly; during polish, the AI model decides from the context whether to change them."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "代わりに認識されてしまう一般的な語。直接は置き換えず、整形のときに AI モデルが文脈から直すかどうかを判断します。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "대신 인식되는 일반 단어입니다. 바로 바꾸지 않고, 다듬기 때 AI 모델이 문맥을 보고 고칠지 정합니다."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "被识别成的常用词。不直接替换，润色时由大模型看上下文决定改不改。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "被辨識成的常用詞。不直接替換，潤飾時由大模型看上下文決定改不改。"
+          }
+        }
+      }
+    },
+    "按上下文纠正 · %lld": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Fix by context · %lld"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "文脈で修正 · %lld"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "문맥에 따라 수정 · %lld"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "按上下文纠正 · %lld"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "按上下文糾正 · %lld"
+          }
+        }
+      }
+    },
+    "左边是常用词，不直接替换；润色时由大模型看上下文决定改不改": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The words on the left are common, so they aren’t replaced directly. During polish, the AI model decides from the context whether to change them"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "左の語はよく使われる語なので直接は置き換えません。整形のときに AI モデルが文脈から直すかどうかを判断します"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "왼쪽 단어는 자주 쓰는 말이라 바로 바꾸지 않습니다. 다듬기 때 AI 모델이 문맥을 보고 고칠지 정합니다"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "左边是常用词，不直接替换；润色时由大模型看上下文决定改不改"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "左邊是常用詞，不直接替換；潤飾時由大模型看上下文決定改不改"
+          }
+        }
+      }
+    },
+    "改为按上下文纠正": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Fix by Context Instead"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "文脈で修正に変更"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "문맥에 따라 수정으로 변경"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "改为按上下文纠正"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "改為按上下文糾正"
           }
         }
       }

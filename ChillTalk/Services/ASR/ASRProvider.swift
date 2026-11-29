@@ -19,8 +19,23 @@ protocol ASRSession: AnyObject {
 
 /// Domain hints that help a provider recognize the user's terms.
 struct RecognitionHints {
-    /// Term → weight (1…5, or 50 for a "super" hot word).
-    var hotwords: [String: Int] = [:]
+    struct Hotword: Equatable {
+        var term: String
+        /// 1…5, or 50 for a "super" hot word.
+        var weight: Int
+    }
+
+    /// Most important first: key terms, then the rest by last use. Providers that take a
+    /// capped list keep the front, so new and recently used terms aren't the ones dropped.
+    var hotwordList: [Hotword] = []
+
+    /// Term → weight, for providers that take a map (DashScope).
+    var hotwords: [String: Int] {
+        Dictionary(hotwordList.map { ($0.term, $0.weight) }, uniquingKeysWith: max)
+    }
+
+    /// Terms, most important first.
+    var rankedTerms: [String] { hotwordList.map(\.term) }
     /// Short description of what the user talks about.
     var context: String = ""
     var language: DictationLanguage = .zhHans

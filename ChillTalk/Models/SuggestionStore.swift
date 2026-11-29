@@ -191,7 +191,8 @@ final class SuggestionStore: ObservableObject {
 
     private func knownRules() -> Set<String> {
         Set(vocabulary.entries.flatMap { entry in
-            entry.misrecognitions.map { CorrectionSuggestion.key(wrong: $0, correct: entry.term) }
+            (entry.misrecognitions + (entry.contextualMisrecognitions ?? []))
+                .map { CorrectionSuggestion.key(wrong: $0, correct: entry.term) }
         })
     }
 
@@ -209,8 +210,12 @@ final class SuggestionStore: ObservableObject {
     func accept(_ suggestion: CorrectionSuggestion) {
         let term = suggestion.correct.trimmingCharacters(in: .whitespacesAndNewlines)
         guard !term.isEmpty else { return }
-        vocabulary.add(term: term, misrecognitions: suggestion.action == .autoReplace ? [suggestion.wrong] : [],
-                       source: .correction)
+        switch suggestion.action {
+        case .autoReplace:
+            vocabulary.add(term: term, misrecognitions: [suggestion.wrong], source: .correction)
+        case .termOnly:
+            vocabulary.add(term: term, misrecognitions: [], contextual: [suggestion.wrong], source: .correction)
+        }
         ignored.insert(suggestion.id)
         remove(suggestion)
     }

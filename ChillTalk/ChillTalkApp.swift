@@ -479,9 +479,11 @@ class AppDelegate: NSObject, NSApplicationDelegate, ObservableObject {
     }
     
     private func runPolish(_ text: String, with polish: LLMPolish, id: UUID, notice: String?) {
-        let glossary = MainActor.assumeIsolated { VocabularyStore.shared.glossary() }
+        let (glossary, misheard) = MainActor.assumeIsolated {
+            (VocabularyStore.shared.glossary(), VocabularyStore.shared.polishHints())
+        }
         llmRequest = polish
-        polish.polish(text: text, glossary: glossary) { [weak self] result in
+        polish.polish(text: text, glossary: glossary, misheard: misheard) { [weak self] result in
             guard let self = self, self.dictationID == id else { return }
             self.llmRequest = nil
             switch result {

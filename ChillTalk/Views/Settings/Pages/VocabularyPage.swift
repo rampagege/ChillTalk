@@ -218,16 +218,18 @@ struct VocabularyPage: View {
             VocabularyPacksSheet()
         }
         .sheet(isPresented: $isAdding) {
-            VocabularyEditor(title: String(localized: "添加词"), term: "", misrecognitions: "") { term, wrong in
-                vocabulary.add(term: term, misrecognitions: wrong, source: .manual)
+            VocabularyEditor(title: String(localized: "添加词"), term: "", misrecognitions: "", contextual: "") { term, wrong, contextual in
+                vocabulary.add(term: term, misrecognitions: wrong, contextual: contextual, source: .manual)
             }
         }
         .sheet(item: $editing) { entry in
             VocabularyEditor(title: String(localized: "编辑词"), term: entry.term,
-                             misrecognitions: entry.misrecognitions.joined(separator: "，")) { term, wrong in
+                             misrecognitions: entry.misrecognitions.joined(separator: "，"),
+                             contextual: (entry.contextualMisrecognitions ?? []).joined(separator: "，")) { term, wrong, contextual in
                 var updated = entry
                 updated.term = term
                 updated.misrecognitions = wrong
+                updated.contextualMisrecognitions = contextual
                 vocabulary.update(updated)
             }
         }
@@ -346,13 +348,14 @@ private struct VocabularyRow: View {
     @State private var isHovered = false
 
     private var pending: [String] { (entry.pendingMisrecognitions ?? [:]).keys.sorted() }
+    private var contextual: [String] { entry.contextualMisrecognitions ?? [] }
 
     var body: some View {
         HStack(spacing: 12) {
             VStack(alignment: .leading, spacing: 3) {
                 Text(entry.term)
                     .font(.system(size: 13.5, weight: .semibold))
-                if entry.misrecognitions.isEmpty && pending.isEmpty {
+                if entry.misrecognitions.isEmpty && pending.isEmpty && contextual.isEmpty {
                     Text("仅作为热词")
                         .font(.system(size: 11.5))
                         .foregroundStyle(.tertiary)
@@ -362,6 +365,13 @@ private struct VocabularyRow: View {
                         .font(.system(size: 11.5))
                         .foregroundStyle(.secondary)
                         .lineLimit(1)
+                }
+                if !contextual.isEmpty {
+                    Text(String(localized: "\(contextual.joined(separator: "、")) → 按上下文纠正"))
+                        .font(.system(size: 11.5))
+                        .foregroundStyle(.secondary)
+                        .lineLimit(1)
+                        .help(String(localized: "常用词，不直接替换；润色时由大模型看上下文决定改不改"))
                 }
                 if !pending.isEmpty {
                     Text(String(localized: "观察中：\(pending.joined(separator: "、"))，再纠正一次就自动替换"))
@@ -429,7 +439,8 @@ private struct VocabularyEditor: View {
     let title: String
     @State var term: String
     @State var misrecognitions: String
-    let onSave: (String, [String]) -> Void
+    @State var contextual: String
+    let onSave: (_ term: String, _ misrecognitions: [String], _ contextual: [String]) -> Void
     @Environment(\.dismiss) private var dismiss
 
     var body: some View {
@@ -450,6 +461,14 @@ private struct VocabularyEditor: View {
                     .font(.system(size: 11))
                     .foregroundStyle(.secondary)
             }
+            VStack(alignment: .leading, spacing: 6) {
+                Text("按上下文纠正（可选，用逗号分隔）")
+                    .font(.system(size: 12, weight: .medium))
+                BrandTextField(placeholder: String(localized: "例如 绘画"), text: $contextual, width: 320)
+                Text("被识别成的常用词。不直接替换，润色时由大模型看上下文决定改不改。")
+                    .font(.system(size: 11))
+                    .foregroundStyle(.secondary)
+            }
 
             HStack {
                 Spacer()
@@ -457,7 +476,7 @@ private struct VocabularyEditor: View {
                     .buttonStyle(BrandButtonStyle(prominent: false))
                     .keyboardShortcut(.cancelAction)
                 Button("保存") {
-                    onSave(term, Self.split(misrecognitions))
+                    onSave(term, Self.split(misrecognitions), Self.split(contextual))
                     dismiss()
                 }
                 .buttonStyle(BrandButtonStyle())

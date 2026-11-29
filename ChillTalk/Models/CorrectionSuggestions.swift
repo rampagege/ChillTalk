@@ -6,7 +6,9 @@ struct CorrectionSuggestion: Codable, Identifiable, Equatable {
     enum Action: String, Codable {
         /// Add a rule that replaces `wrong` with `correct`.
         case autoReplace
-        /// Only add `correct` to the vocabulary (hot word + polish glossary).
+        /// `wrong` is an ordinary word: add `correct` as a hot word and let polish fix `wrong`
+        /// when the sentence is about it, but never replace it. (The name predates polish
+        /// fixing it; it's stored in suggestions.json.)
         case termOnly
     }
 

@@ -39,7 +39,7 @@ final class AssemblyAIASR: WebSocketASRSession {
         if let json = Self.jsonArray(hints.assemblyAILanguages) {
             items.append(URLQueryItem(name: "language_codes", value: json))
         }
-        let terms = hints.hotwords.sorted { $0.value > $1.value }.map(\.key).prefix(Self.maxKeyterms)
+        let terms = hints.rankedTerms.prefix(Self.maxKeyterms)
         if !terms.isEmpty, let json = Self.jsonArray(Array(terms)) {
             items.append(URLQueryItem(name: "keyterms_prompt", value: json))
         }
@@ -161,7 +161,7 @@ final class AssemblyAIBatchASR: BufferedASRSession {
         } else if let code = languages.first {
             body["language_code"] = code
         }
-        let terms = hints.hotwords.sorted { $0.value > $1.value }.map(\.key).prefix(Self.maxKeyterms)
+        let terms = hints.rankedTerms.prefix(Self.maxKeyterms)
         if !terms.isEmpty { body["keyterms_prompt"] = Array(terms) }
 
         var request = makeRequest("\(base)/transcript", method: "POST")
@@ -298,7 +298,7 @@ final class AssemblyAIDictationASR: BufferedASRSession {
         if !context.isEmpty { config["stt_prompt"] = context }
         var terms: [String] = []
         var characters = 0
-        for term in hints.hotwords.sorted(by: { $0.value > $1.value }).map(\.key) {
+        for term in hints.rankedTerms {
             guard terms.count < Self.maxKeyterms, characters + term.count <= Self.maxKeytermCharacters else { break }
             terms.append(term)
             characters += term.count

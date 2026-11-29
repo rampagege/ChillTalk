@@ -27,6 +27,10 @@ struct VocabularyEntry: Codable, Identifiable, Equatable {
     /// Misheard spellings learned from spoken corrections that aren't trusted enough to
     /// replace yet → times corrected. The term is already a hot word meanwhile.
     var pendingMisrecognitions: [String: Int]? = nil
+    /// Misheard spellings that are ordinary words (绘画 for 会话). Never replaced, since that
+    /// would also change the word when it was meant; polish fixes them when the sentence is
+    /// about the term. Optional so older files decode.
+    var contextualMisrecognitions: [String]? = nil
 
     var modifiedAt: Date { updatedAt ?? createdAt }
 }
@@ -68,8 +72,10 @@ final class VocabularyStore: ObservableObject {
     // MARK: - Editing
 
     /// Adds a term, merging misrecognitions into an existing entry with the same term.
+    /// `contextual`: misheard spellings that are ordinary words, fixed only by polish.
     @discardableResult
-    func add(term rawTerm: String, misrecognitions: [String], source: VocabularyEntry.Source) -> VocabularyEntry? {
+    func add(term rawTerm: String, misrecognitions: [String], contextual: [String] = [],
+             source: VocabularyEntry.Source) -> VocabularyEntry? {
         let term = rawTerm.trimmingCharacters(in: .whitespacesAndNewlines)
         guard !term.isEmpty else { return nil }
         let wrong = Self.cleanMisrecognitions(misrecognitions, term: term)
@@ -78,6 +84,8 @@ final class VocabularyStore: ObservableObject {
             var entry = entries[index]
             entry.term = term
             entry.misrecognitions = Self.cleanMisrecognitions(entry.misrecognitions + wrong, term: term)
+            entry.contextualMisrecognitions = Self.cleanContextual((entry.contextualMisrecognitions ?? []) + contextual,
+                                                                   term: term, replaced: entry.misrecognitions)
             entry.updatedAt = Date()
             entries.remove(at: index)
             entries.insert(entry, at: 0)
@@ -85,7 +93,8 @@ final class VocabularyStore: ObservableObject {
             return entry
         }
         let entry = VocabularyEntry(id: UUID(), term: term, misrecognitions: wrong, autoReplace: true, isKey: nil,
-                                    source: source, hitCount: 0, createdAt: Date(), lastUsedAt: nil, updatedAt: Date())
+                                    source: source, hitCount: 0, createdAt: Date(), lastUsedAt: nil, updatedAt: Date(),
+                                    contextualMisrecognitions: Self.cleanContextual(contextual, term: term, replaced: wrong))
         entries.insert(entry, at: 0)
         save()
         return entry
@@ -127,6 +136,8 @@ final class VocabularyStore: ObservableObject {
         cleaned.misrecognitions = Self.cleanMisrecognitions(entry.misrecognitions, term: cleaned.term)
         // A spelling the user added by hand is trusted.
         cleaned.pendingMisrecognitions = entry.pendingMisrecognitions?.filter { !cleaned.misrecognitions.contains($0.key) }
+        cleaned.contextualMisrecognitions = Self.cleanContextual(entry.contextualMisrecognitions ?? [], term: cleaned.term,
+                                                                 replaced: cleaned.misrecognitions)
         cleaned.updatedAt = Date()
         entries[index] = cleaned
         save()
@@ -255,6 +266,9 @@ final class VocabularyStore: ObservableObject {
                 let pending = (a.pendingMisrecognitions ?? [:]).merging(b.pendingMisrecognitions ?? [:], uniquingKeysWith: max)
                     .filter { !keep.misrecognitions.contains($0.key) }
                 keep.pendingMisrecognitions = pending.isEmpty ? nil : pending
+                keep.contextualMisrecognitions = Self.cleanContextual(
+                    (a.contextualMisrecognitions ?? []) + (b.contextualMisrecognitions ?? []),
+                    term: keep.term, replaced: keep.misrecognitions)
                 keep.hitCount = max(a.hitCount, b.hitCount)
                 keep.isKey = (a.isKey == true || b.isKey == true) ? true : nil
                 keep.updatedAt = max(a.modifiedAt, b.modifiedAt)
@@ -272,20 +286,21 @@ final class VocabularyStore: ObservableObject {
 
     // MARK: - Use
 
-    /// Hot words for the ASR request, most recently useful first.
-    func hotwords() -> [String: Int] {
+    /// Hot words for the ASR request: key terms first, then the rest most recently useful
+    /// first. The order matters: providers that take fewer terms keep the front.
+    func hotwords() -> [RecognitionHints.Hotword] {
         let ranked = entries.sorted { ($0.lastUsedAt ?? $0.createdAt) > ($1.lastUsedAt ?? $1.createdAt) }
-        var result: [String: Int] = [:]
-        var keyCount = 0
-        for entry in ranked.prefix(Self.maxHotwords) {
-            if entry.isKey == true && keyCount < Self.maxKeyTerms {
-                result[entry.term] = Self.keyWeight
-                keyCount += 1
+            .prefix(Self.maxHotwords)
+        var keys: [RecognitionHints.Hotword] = []
+        var others: [RecognitionHints.Hotword] = []
+        for entry in ranked {
+            if entry.isKey == true && keys.count < Self.maxKeyTerms {
+                keys.append(.init(term: entry.term, weight: Self.keyWeight))
             } else {
-                result[entry.term] = Self.hotwordWeight
+                others.append(.init(term: entry.term, weight: Self.hotwordWeight))
             }
         }
-        return result
+        return keys + others
     }
 
     var keyTermCount: Int { entries.filter { $0.isKey == true }.count }
@@ -293,8 +308,19 @@ final class VocabularyStore: ObservableObject {
     /// Everything the ASR request should carry: hot words plus the user's context text.
     func recognitionHints() -> RecognitionHints {
         let settings = SettingsManager.shared
-        return RecognitionHints(hotwords: hotwords(), context: settings.getRecognitionContext(),
+        return RecognitionHints(hotwordList: hotwords(), context: settings.getRecognitionContext(),
                                 language: settings.getDictationLanguage(), mixEnglish: settings.mixesEnglish())
+    }
+
+    /// Spellings polish may fix when the sentence is about the term: ordinary words the
+    /// ASR writes for it (绘画 for 会话), and spellings learned from spoken corrections that
+    /// aren't trusted enough to replace yet. Most recently changed terms first.
+    func polishHints(limit: Int = 100) -> [(wrong: String, term: String)] {
+        let pairs = entries.sorted { $0.modifiedAt > $1.modifiedAt }.flatMap { entry in
+            ((entry.contextualMisrecognitions ?? []) + (entry.pendingMisrecognitions ?? [:]).keys.sorted())
+                .map { (wrong: $0, term: entry.term) }
+        }
+        return Array(pairs.prefix(limit))
     }
 
     /// Terms to keep verbatim during polish.
@@ -381,6 +407,12 @@ final class VocabularyStore: ObservableObject {
         if isWord(chars[start]) && start > 0 && isWord(chars[start - 1]) { return false }
         if isWord(chars[end - 1]) && end < chars.count && isWord(chars[end]) { return false }
         return true
+    }
+
+    /// Nil when empty, so files stay as they were for entries without any.
+    private static func cleanContextual(_ values: [String], term: String, replaced: [String]) -> [String]? {
+        let kept = cleanMisrecognitions(values, term: term).filter { !replaced.contains($0) }
+        return kept.isEmpty ? nil : kept
     }
 
     private static func cleanMisrecognitions(_ values: [String], term: String) -> [String] {

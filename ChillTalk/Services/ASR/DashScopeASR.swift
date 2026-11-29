@@ -315,7 +315,7 @@ final class QwenBatchASR: BufferedASRSession {
     private func compatibleBody(audio: String) -> [String: Any] {
         var messages: [[String: Any]] = []
         // Context biasing: the background description plus vocabulary terms.
-        let terms = hints.hotwords.sorted { $0.value > $1.value }.map(\.key).prefix(200)
+        let terms = hints.rankedTerms.prefix(200)
         let context = ([hints.context] + (terms.isEmpty ? [] : [terms.joined(separator: "、")]))
             .map { $0.trimmingCharacters(in: .whitespacesAndNewlines) }
             .filter { !$0.isEmpty }

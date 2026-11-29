@@ -27,7 +27,7 @@ final class OpenAICompatibleASR: BufferedASRSession {
         var fields: [(name: String, value: String)] = [("response_format", "json")]
         let context = hints.context.trimmingCharacters(in: .whitespacesAndNewlines)
         if !context.isEmpty { fields.append(("prompt", context)) }
-        for term in keywords(from: hints.hotwords) { fields.append(("keywords[]", term)) }
+        for term in keywords(from: hints.rankedTerms) { fields.append(("keywords[]", term)) }
         var languages = [hints.language.whisperCode]
         if hints.mixEnglish && hints.language != .en { languages.append("en") }
         for code in languages { fields.append(("languages[]", code)) }
@@ -41,9 +41,9 @@ final class OpenAICompatibleASR: BufferedASRSession {
 
     /// Strongest terms first. Keywords must be single lines without angle brackets.
     static let maxKeywords = 100
-    private static func keywords(from hotwords: [String: Int]) -> [String] {
-        hotwords.sorted { $0.value > $1.value }
-            .map { $0.key.trimmingCharacters(in: .whitespacesAndNewlines) }
+    private static func keywords(from terms: [String]) -> [String] {
+        terms
+            .map { $0.trimmingCharacters(in: .whitespacesAndNewlines) }
             .filter { !$0.isEmpty && !$0.contains(where: { $0.isNewline || $0 == "<" || $0 == ">" }) }
             .prefix(maxKeywords)
             .map { $0 }

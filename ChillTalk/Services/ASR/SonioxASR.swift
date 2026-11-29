@@ -42,7 +42,7 @@ final class SonioxASR: WebSocketASRSession {
         var context: [String: Any] = [:]
         if !hints.hotwords.isEmpty {
             // Soniox takes plain terms; list the super hot words first.
-            context["terms"] = hints.hotwords.sorted { $0.value > $1.value }.map(\.key)
+            context["terms"] = hints.rankedTerms
         }
         let contextText = hints.context.trimmingCharacters(in: .whitespacesAndNewlines)
         if !contextText.isEmpty {

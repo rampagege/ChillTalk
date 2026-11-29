@@ -64,14 +64,14 @@ private struct SuggestionGroup: View {
     private var title: String {
         switch action {
         case .autoReplace: return String(localized: "自动替换 · \(items.count)")
-        case .termOnly: return String(localized: "只加词库 · \(items.count)")
+        case .termOnly: return String(localized: "按上下文纠正 · \(items.count)")
         }
     }
 
     private var subtitle: String {
         switch action {
         case .autoReplace: return String(localized: "以后识别出左边的词，会改成右边")
-        case .termOnly: return String(localized: "左边是常用词，自动替换可能误改；只让识别更注意右边的词")
+        case .termOnly: return String(localized: "左边是常用词，不直接替换；润色时由大模型看上下文决定改不改")
         }
     }
 }
@@ -127,7 +127,7 @@ private struct SuggestionRow: View {
     }
 
     private var moveTitle: String {
-        suggestion.action == .autoReplace ? String(localized: "改为只加词库") : String(localized: "改为自动替换")
+        suggestion.action == .autoReplace ? String(localized: "改为按上下文纠正") : String(localized: "改为自动替换")
     }
 
     private func iconButton(_ symbol: String, help: String, color: Color, action: @escaping () -> Void) -> some View {
