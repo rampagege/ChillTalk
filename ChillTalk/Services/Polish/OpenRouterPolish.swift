@@ -74,6 +74,19 @@ class LLMPolish {
         complete(system: prompt, user: userPrompt, inputCharacters: text.count, json: false, completion: completion)
     }
 
+    /// The "按上下文纠正" check on text that isn't polished (see `ContextualFix`): which of
+    /// `candidates` the user meant as the listed term. `completion` is called on the main queue.
+    func pickMisheard(in text: String, candidates: [ContextualFix.Candidate],
+                      completion: @escaping (Result<Set<Int>, Error>) -> Void) {
+        complete(system: ContextualFix.systemPrompt, user: ContextualFix.userMessage(text: text, candidates: candidates),
+                 inputCharacters: text.count, json: true, deadline: Self.pickDeadline) { result in
+            completion(result.flatMap { ContextualFix.parse($0).map(Result.success) ?? .failure(PolishError.invalidResponse) })
+        }
+    }
+
+    /// The answer is a few numbers; past this, insert the text as it is.
+    static let pickDeadline: TimeInterval = 5
+
     /// False when the answer looks like the model answered, expanded or translated the
     /// transcript instead of cleaning it up. The prompt asks it not to; this checks.
     static func isPlausibleCleanup(of original: String, _ polished: String) -> Bool {
@@ -142,6 +155,7 @@ class LLMPolish {
     private static let reasoningRequired = LockedSet()
 
     private func complete(system: String, user: String, inputCharacters: Int, json: Bool,
+                          deadline seconds: TimeInterval? = nil,
                           completion: @escaping (Result<String, Error>) -> Void) {
         // Called at most once, on the main queue, and never after `cancel()`. Holds `self`
         // strongly: callers may not keep the instance, and the deadline bounds the wait.
@@ -176,7 +190,8 @@ class LLMPolish {
             self.currentTask?.cancel()
             finish(.failure(PolishError.timeout))
         }
-        DispatchQueue.global().asyncAfter(deadline: .now() + Self.deadline(forCharacters: inputCharacters), execute: deadline)
+        DispatchQueue.global().asyncAfter(deadline: .now() + (seconds ?? Self.deadline(forCharacters: inputCharacters)),
+                                          execute: deadline)
 
         func send(disableReasoning: Bool) {
             var body = body

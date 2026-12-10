@@ -242,6 +242,7 @@ class SettingsManager {
         static let mixEnglish = "mixEnglish"
         static let voiceProcessing = "voiceProcessing"
         static let soundCues = "soundCues"
+        static let contextualCorrection = "contextualCorrection"
         static let muteOtherAudio = "muteOtherAudio"
         static let recognitionMode = "recognitionMode"
         static let polishProvider = "polishProvider"
@@ -461,6 +462,16 @@ class SettingsManager {
     
     func setVoiceProcessingEnabled(_ enabled: Bool) {
         defaults.set(enabled, forKey: Keys.voiceProcessing)
+    }
+    
+    /// Let the polish model fix vocabulary words misheard as ordinary words (绘画 for 会话),
+    /// judging from the sentence. Needs polish on.
+    func isContextualCorrectionEnabled() -> Bool {
+        defaults.object(forKey: Keys.contextualCorrection) as? Bool ?? true
+    }
+    
+    func setContextualCorrectionEnabled(_ enabled: Bool) {
+        defaults.set(enabled, forKey: Keys.contextualCorrection)
     }
     
     /// A chime when recording starts and ends.

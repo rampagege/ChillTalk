@@ -51,6 +51,7 @@
 		AA0421 /* AppUpdater.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA0420 /* AppUpdater.swift */; };
 		AA0422 /* Sparkle in Frameworks */ = {isa = PBXBuildFile; productRef = AA0423 /* Sparkle */; };
 		AA0441 /* CorrectionSuggestions.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA0440 /* CorrectionSuggestions.swift */; };
+		AA0453 /* ContextualFix.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA0452 /* ContextualFix.swift */; };
 		AA0445 /* HistoryScanClient.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA0444 /* HistoryScanClient.swift */; };
 		AA0443 /* SuggestionStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA0442 /* SuggestionStore.swift */; };
 		AA0447 /* SuggestionsPage.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA0446 /* SuggestionsPage.swift */; };
@@ -102,6 +103,7 @@
 		AA0400 /* AssemblyAIASR.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AssemblyAIASR.swift; sourceTree = "<group>"; };
 		AA0420 /* AppUpdater.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppUpdater.swift; sourceTree = "<group>"; };
 		AA0440 /* CorrectionSuggestions.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CorrectionSuggestions.swift; sourceTree = "<group>"; };
+		AA0452 /* ContextualFix.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ContextualFix.swift; sourceTree = "<group>"; };
 		AA0444 /* HistoryScanClient.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HistoryScanClient.swift; sourceTree = "<group>"; };
 		AA0442 /* SuggestionStore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SuggestionStore.swift; sourceTree = "<group>"; };
 		AA0446 /* SuggestionsPage.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SuggestionsPage.swift; sourceTree = "<group>"; };
@@ -183,6 +185,7 @@
 			children = (
 				AA0442 /* SuggestionStore.swift */,
 				AA0440 /* CorrectionSuggestions.swift */,
+				AA0452 /* ContextualFix.swift */,
 				AA0380 /* VocabularyEvaluator.swift */,
 				AA0360 /* VocabularyPacks.swift */,
 				AA0340 /* PhoneticMatcher.swift */,
@@ -352,6 +355,7 @@
 				AA0443 /* SuggestionStore.swift in Sources */,
 				AA0445 /* HistoryScanClient.swift in Sources */,
 				AA0441 /* CorrectionSuggestions.swift in Sources */,
+				AA0453 /* ContextualFix.swift in Sources */,
 				AA0007 /* HotkeyManager.swift in Sources */,
 				AA0009 /* TextInserter.swift in Sources */,
 				AA0011 /* ASRProvider.swift in Sources */,

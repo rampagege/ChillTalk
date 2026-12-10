@@ -286,11 +286,14 @@ final class VocabularyStore: ObservableObject {
 
     // MARK: - Use
 
-    /// Hot words for the ASR request: key terms first, then the rest most recently useful
-    /// first. The order matters: providers that take fewer terms keep the front.
+    /// Hot words for the ASR request. The order matters: providers that take fewer terms
+    /// (AssemblyAI: 100) keep the front. Key terms first, then by `hotwordTier`, most recently
+    /// useful first within a tier.
     func hotwords() -> [RecognitionHints.Hotword] {
-        let ranked = entries.sorted { ($0.lastUsedAt ?? $0.createdAt) > ($1.lastUsedAt ?? $1.createdAt) }
-            .prefix(Self.maxHotwords)
+        let ranked = entries.sorted {
+            let (a, b) = (Self.hotwordTier($0), Self.hotwordTier($1))
+            return a != b ? a < b : ($0.lastUsedAt ?? $0.createdAt) > ($1.lastUsedAt ?? $1.createdAt)
+        }.prefix(Self.maxHotwords)
         var keys: [RecognitionHints.Hotword] = []
         var others: [RecognitionHints.Hotword] = []
         for entry in ranked {
@@ -304,6 +307,15 @@ final class VocabularyStore: ObservableObject {
     }
 
     var keyTermCount: Int { entries.filter { $0.isKey == true }.count }
+
+    /// 0: terms the user added by hand or the ASR has gotten wrong before; 1: other learned
+    /// terms; 2: packs, which are mostly names recognizers already know (Python, Docker).
+    nonisolated static func hotwordTier(_ entry: VocabularyEntry) -> Int {
+        let misheard = !entry.misrecognitions.isEmpty || !(entry.contextualMisrecognitions ?? []).isEmpty
+            || !(entry.pendingMisrecognitions ?? [:]).isEmpty
+        if misheard || entry.source == .manual { return 0 }
+        return entry.source == .pack ? 2 : 1
+    }
 
     /// Everything the ASR request should carry: hot words plus the user's context text.
     func recognitionHints() -> RecognitionHints {

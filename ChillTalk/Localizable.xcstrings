@@ -9821,6 +9821,74 @@
         }
       }
     },
+    "按上下文纠正": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Fix by context"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "文脈で修正"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "문맥에 따라 수정"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "按上下文纠正"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "按上下文糾正"
+          }
+        }
+      }
+    },
+    "错的写法本身也是常用词时（如「会话」识别成「绘画」），由润色模型看整句决定改不改。需开启文字润色；关闭后这类词保持识别结果": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "When the misheard spelling is itself a common word (会话 written as 绘画), the polish model decides from the whole sentence whether to change it. Requires Text polish; when off, these words stay as recognized"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "誤認識された表記自体がよく使われる語のとき（「会話」が「絵画」になる など）、整形モデルが文全体から直すかどうかを判断します。テキスト整形をオンにする必要があります。オフにすると認識結果のままになります"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "잘못 인식된 표기 자체가 흔한 단어일 때(会话가 绘画로 인식되는 경우 등) 다듬기 모델이 문장 전체를 보고 고칠지 판단합니다. 텍스트 다듬기를 켜야 하며, 끄면 인식 결과를 그대로 둡니다"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "错的写法本身也是常用词时（如「会话」识别成「绘画」），由润色模型看整句决定改不改。需开启文字润色；关闭后这类词保持识别结果"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "錯的寫法本身也是常用詞時（如「會話」辨識成「繪畫」），由潤飾模型看整句決定改不改。需開啟文字潤飾；關閉後這類詞保持辨識結果"
+          }
+        }
+      }
+    },
     "恢复默认位置": {
       "localizations": {
         "en": {

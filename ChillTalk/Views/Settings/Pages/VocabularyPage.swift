@@ -69,6 +69,14 @@ struct VocabularyPage: View {
                         .labelsHidden()
                         .toggleStyle(.switch)
                 }
+                CardDivider()
+                CardRow(label: String(localized: "按上下文纠正"),
+                        detail: String(localized: "错的写法本身也是常用词时（如「会话」识别成「绘画」），由润色模型看整句决定改不改。需开启文字润色；关闭后这类词保持识别结果"),
+                        savedKey: "contextualCorrection") {
+                    Toggle("", isOn: $model.contextualCorrection)
+                        .labelsHidden()
+                        .toggleStyle(.switch)
+                }
             }
 
             HStack(spacing: 10) {

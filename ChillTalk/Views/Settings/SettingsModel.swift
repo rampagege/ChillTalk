@@ -67,6 +67,9 @@ final class SettingsModel: ObservableObject {
     @Published var phoneticCorrection: Bool {
         didSet { settings.setPhoneticCorrectionEnabled(phoneticCorrection); markSaved("phoneticCorrection") }
     }
+    @Published var contextualCorrection: Bool {
+        didSet { settings.setContextualCorrectionEnabled(contextualCorrection); markSaved("contextualCorrection") }
+    }
 
     // MARK: Language
 
@@ -148,6 +151,7 @@ final class SettingsModel: ObservableObject {
         keepsTrailingPeriod = settings.keepsTrailingPeriod()
         recognitionContext = settings.getRecognitionContext()
         phoneticCorrection = settings.isPhoneticCorrectionEnabled()
+        contextualCorrection = settings.isContextualCorrectionEnabled()
         dictationLanguage = settings.getDictationLanguage()
         mixEnglish = settings.mixesEnglish()
         voiceProcessing = settings.isVoiceProcessingEnabled()
@@ -204,6 +208,7 @@ final class SettingsModel: ObservableObject {
         if correctionHotkeyPreset != settings.getCorrectionHotkeyPreset() { correctionHotkeyPreset = settings.getCorrectionHotkeyPreset() }
         if keepsTrailingPeriod != settings.keepsTrailingPeriod() { keepsTrailingPeriod = settings.keepsTrailingPeriod() }
         if phoneticCorrection != settings.isPhoneticCorrectionEnabled() { phoneticCorrection = settings.isPhoneticCorrectionEnabled() }
+        if contextualCorrection != settings.isContextualCorrectionEnabled() { contextualCorrection = settings.isContextualCorrectionEnabled() }
         if recognitionContext != settings.getRecognitionContext() { recognitionContext = settings.getRecognitionContext() }
         if dictationLanguage != settings.getDictationLanguage() { dictationLanguage = settings.getDictationLanguage() }
         if mixEnglish != settings.mixesEnglish() { mixEnglish = settings.mixesEnglish() }

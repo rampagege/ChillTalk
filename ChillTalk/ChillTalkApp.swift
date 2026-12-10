@@ -359,7 +359,7 @@ class AppDelegate: NSObject, NSApplicationDelegate, ObservableObject {
         }
         session.start()
         // Open the connection the polish or correction request will use while the user speaks.
-        if correcting || (settings.isPolishEnabled() && !provider.polishesItself) {
+        if correcting || (settings.isPolishEnabled() && (!provider.polishesItself || settings.isContextualCorrectionEnabled())) {
             LLMPolish.preconnect(settings.getPolishProvider())
         }
 
@@ -472,7 +472,9 @@ class AppDelegate: NSObject, NSApplicationDelegate, ObservableObject {
                 insertText(text, id: id, notice: Self.joined(notice, String(localized: "润色失败，已插入原文")))
                 return
             }
-            insertText(text, id: id, notice: notice)
+            fixMisheardWords(in: text, id: id) { [weak self] fixed in
+                self?.insertText(fixed, id: id, notice: notice)
+            }
             return
         }
 
@@ -488,9 +490,42 @@ class AppDelegate: NSObject, NSApplicationDelegate, ObservableObject {
         runPolish(text, with: polish, id: id, notice: notice)
     }
     
+    /// Our polish isn't rewriting this text (the provider cleaned it up itself), so the
+    /// "按上下文纠正" words in it get a check of their own (see `ContextualFix`). Text without
+    /// them is inserted at once.
+    private func fixMisheardWords(in text: String, id: UUID, then insert: @escaping (String) -> Void) {
+        let settings = SettingsManager.shared
+        let key = settings.getPolishAPIKey()
+        guard settings.isPolishEnabled(), settings.isContextualCorrectionEnabled(), !key.isEmpty else {
+            insert(text)
+            return
+        }
+        let pairs = MainActor.assumeIsolated { VocabularyStore.shared.polishHints() }
+        let candidates = ContextualFix.candidates(in: text, pairs: pairs)
+        guard !candidates.isEmpty else {
+            insert(text)
+            return
+        }
+        let check = LLMPolish(provider: settings.getPolishProvider(), apiKey: key, model: settings.getPolishModel(),
+                              language: settings.getDictationLanguage())
+        llmRequest = check
+        check.pickMisheard(in: text, candidates: candidates) { [weak self] result in
+            guard let self = self, self.dictationID == id else { return }
+            self.llmRequest = nil
+            switch result {
+            case .success(let chosen):
+                insert(ContextualFix.apply(chosen, to: text, candidates: candidates))
+            case .failure(let error):
+                print("⚠️ Misheard-word check failed: \(error.localizedDescription)")
+                insert(text)
+            }
+        }
+    }
+
     private func runPolish(_ text: String, with polish: LLMPolish, id: UUID, notice: String?) {
+        let contextual = SettingsManager.shared.isContextualCorrectionEnabled()
         let (glossary, misheard) = MainActor.assumeIsolated {
-            (VocabularyStore.shared.glossary(), VocabularyStore.shared.polishHints())
+            (VocabularyStore.shared.glossary(), contextual ? VocabularyStore.shared.polishHints() : [])
         }
         llmRequest = polish
         polish.polish(text: text, glossary: glossary, misheard: misheard) { [weak self] result in
