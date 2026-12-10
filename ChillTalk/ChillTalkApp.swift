@@ -96,6 +96,7 @@ class AppDelegate: NSObject, NSApplicationDelegate, ObservableObject {
     private let audioCapture = AudioCapture()
     private let textInserter = TextInserter()
     private let recordingLimits = RecordingLimits()
+    private let recordingFeedback = RecordingFeedback()
     private var cancellables = Set<AnyCancellable>()
 
     private var dictationID = UUID()
@@ -145,6 +146,10 @@ class AppDelegate: NSObject, NSApplicationDelegate, ObservableObject {
     func applicationDidFinishLaunching(_ notification: Notification) {
         NSApp.setActivationPolicy(.accessory)
         terminateOtherInstances()
+        recordingFeedback.appDidLaunch()
+        recordingFeedback.onStartChime = { [audioCapture] seconds in
+            audioCapture.silenceInput(for: seconds)
+        }
         MainActor.assumeIsolated {
             SettingsWindowController.shared.configure(appState: appState)
             SyncService.shared.start()
@@ -199,10 +204,15 @@ class AppDelegate: NSObject, NSApplicationDelegate, ObservableObject {
         appState.$recordingState
             .sink { [weak self] state in
                 self?.updateHUD(state: state)
+                self?.recordingFeedback.update(isRecording: state == .recording)
                 // Esc cancels only while there's something to cancel, and then stays with us.
                 self?.hotkeyManager.capturesEscape = state == .recording || state == .processing
             }
             .store(in: &cancellables)
+    }
+
+    func applicationWillTerminate(_ notification: Notification) {
+        recordingFeedback.appWillTerminate()
     }
 
     /// Two running copies (e.g. an old build left behind when Xcode relaunches) would both

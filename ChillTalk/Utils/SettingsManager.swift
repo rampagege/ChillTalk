@@ -241,6 +241,8 @@ class SettingsManager {
         static let dictationLanguage = "dictationLanguage"
         static let mixEnglish = "mixEnglish"
         static let voiceProcessing = "voiceProcessing"
+        static let soundCues = "soundCues"
+        static let muteOtherAudio = "muteOtherAudio"
         static let recognitionMode = "recognitionMode"
         static let polishProvider = "polishProvider"
         static let hotkeyPreset = "hotkeyPreset"
@@ -459,6 +461,24 @@ class SettingsManager {
     
     func setVoiceProcessingEnabled(_ enabled: Bool) {
         defaults.set(enabled, forKey: Keys.voiceProcessing)
+    }
+    
+    /// A chime when recording starts and ends.
+    func playsSoundCues() -> Bool {
+        defaults.object(forKey: Keys.soundCues) as? Bool ?? true
+    }
+    
+    func setPlaysSoundCues(_ enabled: Bool) {
+        defaults.set(enabled, forKey: Keys.soundCues)
+    }
+    
+    /// Mute the Mac's sound output (music, videos) while recording.
+    func mutesOtherAudio() -> Bool {
+        defaults.object(forKey: Keys.muteOtherAudio) as? Bool ?? true
+    }
+    
+    func setMutesOtherAudio(_ enabled: Bool) {
+        defaults.set(enabled, forKey: Keys.muteOtherAudio)
     }
     
     func getRecognitionMode() -> RecognitionMode {

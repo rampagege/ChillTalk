@@ -60,7 +60,7 @@ final class SyncService: ObservableObject {
     static let settingKeys = [
         "asrProvider", "dashScopeASRModel", "dashScopeBatchASRModel", "polishEnabled", "polishProvider", "dashScopePolishModel",
         "openRouterModel", "hotkeyPreset", "correctionHotkeyPreset", "trailingPeriod", "phoneticCorrection",
-        "dictationLanguage", "mixEnglish", "voiceProcessing", "recognitionMode"
+        "dictationLanguage", "mixEnglish", "voiceProcessing", "recognitionMode", "soundCues", "muteOtherAudio"
     ]
     private static let contextKey = "recognitionContext"
 

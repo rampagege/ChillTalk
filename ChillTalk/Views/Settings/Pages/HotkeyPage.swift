@@ -64,6 +64,24 @@ struct HotkeyPage: View {
                 }
             }
 
+            Card(title: String(localized: "声音")) {
+                CardRow(label: String(localized: "提示音"),
+                        detail: String(localized: "开始和结束录音时各响一声"),
+                        savedKey: "soundCues") {
+                    Toggle("", isOn: $model.soundCues)
+                        .labelsHidden()
+                        .toggleStyle(.switch)
+                }
+                CardDivider()
+                CardRow(label: String(localized: "录音时静音其他声音"),
+                        detail: String(localized: "音乐、视频等声音在录音时静音，结束后恢复。播放不会暂停。"),
+                        savedKey: "muteOtherAudio") {
+                    Toggle("", isOn: $model.muteOtherAudio)
+                        .labelsHidden()
+                        .toggleStyle(.switch)
+                }
+            }
+
             Card(title: String(localized: "提示框")) {
                 CardRow(label: String(localized: "位置"),
                         detail: String(localized: "录音时可以拖动提示框，每块屏幕分别记住拖到的位置")) {

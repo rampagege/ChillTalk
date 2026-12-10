@@ -82,6 +82,12 @@ final class SettingsModel: ObservableObject {
     @Published var voiceProcessing: Bool {
         didSet { settings.setVoiceProcessingEnabled(voiceProcessing); markSaved("voiceProcessing") }
     }
+    @Published var soundCues: Bool {
+        didSet { settings.setPlaysSoundCues(soundCues); markSaved("soundCues") }
+    }
+    @Published var muteOtherAudio: Bool {
+        didSet { settings.setMutesOtherAudio(muteOtherAudio); markSaved("muteOtherAudio") }
+    }
 
     // MARK: History scan
 
@@ -146,6 +152,8 @@ final class SettingsModel: ObservableObject {
         mixEnglish = settings.mixesEnglish()
         voiceProcessing = settings.isVoiceProcessingEnabled()
         recognitionMode = settings.getRecognitionMode()
+        soundCues = settings.playsSoundCues()
+        muteOtherAudio = settings.mutesOtherAudio()
         autoScanHistory = settings.scansHistoryAutomatically()
         historyScanModel = settings.getHistoryScanModel()
         syncObserver = NotificationCenter.default.addObserver(
@@ -200,6 +208,8 @@ final class SettingsModel: ObservableObject {
         if dictationLanguage != settings.getDictationLanguage() { dictationLanguage = settings.getDictationLanguage() }
         if mixEnglish != settings.mixesEnglish() { mixEnglish = settings.mixesEnglish() }
         if voiceProcessing != settings.isVoiceProcessingEnabled() { voiceProcessing = settings.isVoiceProcessingEnabled() }
+        if soundCues != settings.playsSoundCues() { soundCues = settings.playsSoundCues() }
+        if muteOtherAudio != settings.mutesOtherAudio() { muteOtherAudio = settings.mutesOtherAudio() }
         if recognitionMode != settings.getRecognitionMode() { recognitionMode = settings.getRecognitionMode() }
         pendingSaves.values.forEach { $0.cancel() }
         pendingSaves.removeAll()

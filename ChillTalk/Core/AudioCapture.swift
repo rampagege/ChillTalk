@@ -40,6 +40,8 @@ final class AudioCapture {
     private let lock = NSLock()
     private var capturedBytes = 0
     private var pcmSink: ((Data) -> Void)?
+    /// Host time in seconds; audio recorded before it is replaced with silence.
+    private var silentUntil: TimeInterval = 0
 
     private(set) var isRecording = false
     private var configObserver: NSObjectProtocol?
@@ -82,6 +84,7 @@ final class AudioCapture {
         lock.lock()
         capturedBytes = 0
         pcmSink = sink
+        silentUntil = 0
         lock.unlock()
 
         do {
@@ -120,6 +123,13 @@ final class AudioCapture {
         return Double(bytes) / Double(MemoryLayout<Int16>.size) / targetFormat.sampleRate
     }
 
+    /// Replaces the next `duration` of input with silence, so a chime this Mac plays as the
+    /// recording starts isn't heard by the recognizer. Audio already recorded is kept.
+    func silenceInput(for duration: TimeInterval) {
+        let until = AVAudioTime.seconds(forHostTime: mach_absolute_time()) + duration
+        lock.withLock { silentUntil = until }
+    }
+
     // MARK: - Private
 
     private func setSink(_ sink: ((Data) -> Void)?) {
@@ -142,8 +152,8 @@ final class AudioCapture {
         converter.downmix = true
 
         input.removeTap(onBus: 0)
-        input.installTap(onBus: 0, bufferSize: 1024, format: inputFormat) { [weak self] buffer, _ in
-            self?.process(buffer, converter: converter)
+        input.installTap(onBus: 0, bufferSize: 1024, format: inputFormat) { [weak self] buffer, time in
+            self?.process(buffer, at: time, converter: converter)
         }
         engine.prepare()
         do {
@@ -167,7 +177,8 @@ final class AudioCapture {
         }
     }
 
-    private func process(_ buffer: AVAudioPCMBuffer, converter: AVAudioConverter) {
+    private func process(_ buffer: AVAudioPCMBuffer, at time: AVAudioTime, converter: AVAudioConverter) {
+        silenceFrames(of: buffer, recordedAt: time)
         onAudioLevel?(Self.level(of: buffer))
 
         let ratio = targetFormat.sampleRate / buffer.format.sampleRate
@@ -196,6 +207,27 @@ final class AudioCapture {
         let sink = pcmSink
         lock.unlock()
         sink?(data)
+    }
+
+    /// Zeroes the frames recorded before `silentUntil`.
+    private func silenceFrames(of buffer: AVAudioPCMBuffer, recordedAt time: AVAudioTime) {
+        let until = lock.withLock { silentUntil }
+        guard until > 0, let channels = buffer.floatChannelData, buffer.frameLength > 0 else { return }
+        let length = Int(buffer.frameLength)
+        let frames: Int
+        if time.isHostTimeValid {
+            let start = AVAudioTime.seconds(forHostTime: time.hostTime)
+            frames = min(length, max(0, Int(((until - start) * buffer.format.sampleRate).rounded(.up))))
+        } else {
+            frames = AVAudioTime.seconds(forHostTime: mach_absolute_time()) < until ? length : 0
+        }
+        guard frames > 0 else { return }
+        let channelCount = Int(buffer.format.channelCount)
+        if buffer.format.isInterleaved {
+            vDSP_vclr(channels[0], 1, vDSP_Length(frames * channelCount))
+        } else {
+            for channel in 0..<channelCount { vDSP_vclr(channels[channel], 1, vDSP_Length(frames)) }
+        }
     }
 
     private func handleConfigurationChange() {
