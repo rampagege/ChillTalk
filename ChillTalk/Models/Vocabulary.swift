@@ -393,16 +393,20 @@ final class VocabularyStore: ObservableObject {
                                     rules: [(wrong: [Character], term: String, id: UUID)]) -> (String, [UUID: Int]) {
         guard !rules.isEmpty else { return (text, [:]) }
         let chars = Array(text)
+        let anyCase = rules.map { $0.wrong.contains(where: \.isLowercase) }
         var output = ""
         var hits: [UUID: Int] = [:]
         var i = 0
         outer: while i < chars.count {
-            for rule in rules where i + rule.wrong.count <= chars.count {
-                if chars[i..<(i + rule.wrong.count)].elementsEqual(rule.wrong),
-                   isWholeWord(chars, i, i + rule.wrong.count) {
+            for (index, rule) in rules.enumerated() where i + rule.wrong.count <= chars.count {
+                let end = i + rule.wrong.count
+                let found = chars[i..<end]
+                let same = anyCase[index] ? sameIgnoringCase(found, rule.wrong) : found.elementsEqual(rule.wrong)
+                if same, isWholeWord(chars, i, end) {
                     output += rule.term
-                    hits[rule.id, default: 0] += 1
-                    i += rule.wrong.count
+                    // "CodeX" → "Codex" also matches "Codex" itself; that isn't a fix.
+                    if String(found) != rule.term { hits[rule.id, default: 0] += 1 }
+                    i = end
                     continue outer
                 }
             }
@@ -410,6 +414,13 @@ final class VocabularyStore: ObservableObject {
             i += 1
         }
         return (output, hits)
+    }
+
+    /// Speech engines don't keep the case the user saved, so "code X" must fire the rule
+    /// "Code X". Rules without lowercase letters (AS, PID) only match as written: "as" is
+    /// an English word, "AS" is ASR misheard. Same length is guaranteed by the caller.
+    private nonisolated static func sameIgnoringCase(_ text: ArraySlice<Character>, _ wrong: [Character]) -> Bool {
+        zip(text, wrong).allSatisfy { $0 == $1 || $0.lowercased() == $1.lowercased() }
     }
 
     /// English/alphanumeric edges must be word boundaries, so "Clade" doesn't fire inside
